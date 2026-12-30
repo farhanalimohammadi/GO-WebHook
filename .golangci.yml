@@ -1,0 +1,102 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - depguard
+    - errcheck
+    - errorlint
+    - exhaustive
+    - gocritic
+    - gosec
+    - govet
+    - ineffassign
+    - nilerr
+    - noctx
+    - prealloc
+    - revive
+    - staticcheck
+    - unused
+
+  settings:
+    govet:
+      enable:
+        - shadow
+    exhaustive:
+      default-signifies-exhaustive: true
+    revive:
+      rules:
+        - name: exported
+          disabled: true
+    depguard:
+      rules:
+        domain_isolation:
+          list-mode: strict
+          files:
+            - "**/internal/domain/**"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/farhanalimohammadi/GO-WebHook/internal/domain
+        ports_isolation:
+          list-mode: strict
+          files:
+            - "**/internal/ports/**"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/farhanalimohammadi/GO-WebHook/internal/domain
+            - github.com/farhanalimohammadi/GO-WebHook/internal/ports
+        app_isolation:
+          list-mode: strict
+          files:
+            - "**/internal/app/**"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/farhanalimohammadi/GO-WebHook/internal/domain
+            - github.com/farhanalimohammadi/GO-WebHook/internal/ports
+            - github.com/farhanalimohammadi/GO-WebHook/internal/app
+            - golang.org/x/sync
+        core_no_net_http:
+          files:
+            - "**/internal/domain/**"
+            - "**/internal/ports/**"
+            - "**/internal/app/**"
+            - "!$test"
+          deny:
+            - pkg: net/http
+              desc: "core layers (domain, ports, app) must remain transport-agnostic (no net/http)"
+        platform_isolation:
+          files:
+            - "**/internal/platform/**"
+            - "!$test"
+          deny:
+            - pkg: github.com/farhanalimohammadi/GO-WebHook/internal/domain
+              desc: "platform must remain business-agnostic (no domain import)"
+            - pkg: github.com/farhanalimohammadi/GO-WebHook/internal/ports
+              desc: "platform must not depend on ports"
+            - pkg: github.com/farhanalimohammadi/GO-WebHook/internal/app
+              desc: "platform must not depend on app"
+            - pkg: github.com/farhanalimohammadi/GO-WebHook/internal/adapters
+              desc: "platform must not depend on adapters"
+
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters:
+          - gosec
+          - errcheck
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/farhanalimohammadi/GO-WebHook
